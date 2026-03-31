@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Café Spin the Wheel</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    .wheel-container {
+      text-align: center;
+    }
+    canvas {
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      max-width: 90vw;
+      max-height: 90vw;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #ff6f61;
+      color: white;
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="wheel-container">
+    <canvas id="wheel" width="300" height="300"></canvas>
+    <br>
+    <button onclick="spinWheel()">Spin the Wheel</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+
+    const prizes = [
+      "Free Mocktail",
+      "10% Off",
+      "Buy 1 Get 1",
+      "Free Dessert",
+      "20% Off",
+      "Surprise Gift"
+    ];
+
+    const colors = ["#ff6f61","#6b5b95","#88b04b","#f7cac9","#92a8d1","#f7786b"];
+    const wheelRadius = canvas.width / 2;
+    const arcSize = (2 * Math.PI) / prizes.length;
+    let currentAngle = 0;
+
+    function drawWheel(angle) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < prizes.length; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.moveTo(wheelRadius, wheelRadius);
+        ctx.arc(
+          wheelRadius,
+          wheelRadius,
+          wheelRadius,
+          i * arcSize + angle,
+          (i + 1) * arcSize + angle
+        );
+        ctx.fill();
+        ctx.save();
+        ctx.translate(wheelRadius, wheelRadius);
+        ctx.rotate(i * arcSize + arcSize / 2 + angle);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(prizes[i], wheelRadius - 10, 5);
+        ctx.restore();
+      }
+    }
+
+    drawWheel(currentAngle);
+
+    function spinWheel() {
+      let spins = Math.floor(Math.random() * 3) + 3; // number of full spins
+      let finalAngle = Math.random() * 2 * Math.PI; // random stop angle
+      let totalRotation = spins * 2 * Math.PI + finalAngle;
+      let duration = 3000; // spin duration in ms
+      let start = null;
+
+      function animate(timestamp) {
+        if (!start) start = timestamp;
+        let progress = timestamp - start;
+        let angle = easeOut(progress, 0, totalRotation, duration);
+        drawWheel(angle);
+        if (progress < duration) {
+          requestAnimationFrame(animate);
+        } else {
+          // Determine prize
+          let index = Math.floor(((2 * Math.PI - (finalAngle % (2 * Math.PI))) / arcSize)) % prizes.length;
+          document.getElementById("result").innerText = "🎉 You won: " + prizes[index];
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Ease-out function for smooth slowing
+    function easeOut(t, b, c, d) {
+      t /= d;
+      return -c * t*(t-2) + b;
+    }
+  </script>
+</body>
+</html>
